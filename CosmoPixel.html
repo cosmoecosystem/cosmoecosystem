@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎨 CosmoPixel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            /*margin-bottom: 5px;*/
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            overflow: hidden;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            position: relative;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tab.active {
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+        }
+
+        .toolbar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .tool-group {
+            margin-bottom: 15px;
+        }
+
+        .tool-group h3 {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .tool-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 6px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .tool-btn:hover {
+            border-color: #667eea;
+        }
+
+        .tool-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: repeating-conic-gradient(#f0f0f0 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        #editorCanvas {
+            display: block;
+            cursor: crosshair;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 0.85em;
+        }
+
+        input[type="file"],
+        input[type="number"],
+        select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .output-section {
+            margin-top: 20px;
+        }
+
+        #output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        .stats {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .header {
+                padding: 15px 10px;
+            }
+
+            .header h1 {
+                font-size: 1.2em;
+            }
+
+            .content {
+                padding: 10px;
+            }
+
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                order: 2;
+                max-height: none;
+            }
+
+            .canvas-wrapper {
+                order: 1;
+                min-height: 250px;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .tabs {
+                gap: 3px;
+            }
+
+            .tab {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.1em;
+            }
+
+            .header p {
+                font-size: 0.8em;
+            }
+
+            .tool-btn {
+                padding: 8px;
+                font-size: 0.85em;
+            }
+        }
+
+        /* Landscape на мобильных */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .toolbar {
+                max-height: 80vh;
+            }
+
+            .canvas-wrapper {
+                min-height: 200px;
+            }
+        }
+
+        /* Tablet */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .editor-container {
+                grid-template-columns: 180px 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 CosmoPixel</h1>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('editor')">✏️ Редактор</button>
+                <button class="tab" onclick="switchTab('generator')">⚡ Генератор</button>
+            </div>
+
+            <div id="editor" class="tab-content active">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="imageInput">📁 Загрузить изображение</label>
+                        <input type="file" id="imageInput" accept="image/*">
+                    </div>
+                    <div class="control-group">
+                        <label for="canvasWidth">📏 Ширина холста (px)</label>
+                        <input type="number" id="canvasWidth" value="200" min="1">
+                    </div>
+                    <div class="control-group">
+                        <label for="canvasHeight">📐 Высота холста (px)</label>
+                        <input type="number" id="canvasHeight" value="200" min="1">
+                    </div>
+                </div>
+
+                <div class="editor-container">
+                    <div class="toolbar">
+                        <div class="tool-group">
+                            <h3>Инструменты</h3>
+                            <button class="tool-btn active" onclick="setTool('brush')" id="btn-brush">🖌️ Кисть</button>
+                            <button class="tool-btn" onclick="setTool('eraser')" id="btn-eraser">🧹 Ластик</button>
+                            <button class="tool-btn" onclick="setTool('fill')" id="btn-fill">🪣 Заливка</button>
+                        </div>
+
+                        <div class="tool-group">
+                            <h3>Цвет</h3>
+                            <input type="color" id="colorPicker" value="#FF0000">
+                        </div>
+
+                        <div class="tool-group">
+                            <h3>Размер кисти: <span id="brushSizeValue">1</span>px</h3>
+                            <input type="range" id="brushSize" min="1" max="20" value="1">
+                        </div>
+
+                        <div class="tool-group">
+                            <button class="btn-secondary" onclick="clearCanvas()" style="width: 100%;">🗑️ Очистить</button>
+                            <button class="btn-secondary" onclick="downloadImage()" style="width: 100%; margin-top: 8px;">💾 Скачать PNG</button>
+                        </div>
+                    </div>
+
+                    <div class="canvas-wrapper">
+                        <canvas id="editorCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="generator" class="tab-content">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="offsetX">↔️ Отступ слева (px)</label>
+                        <input type="number" id="offsetX" value="0" min="0">
+                    </div>
+                    <div class="control-group">
+                        <label for="offsetY">↕️ Отступ сверху (px)</label>
+                        <input type="number" id="offsetY" value="0" min="0">
+                    </div>
+                    <div class="control-group">
+                        <label for="colorFormat">🎨 Формат цвета</label>
+                        <select id="colorFormat">
+                            <option value="hex">#HEX (#FF0000)</option>
+                            <option value="rgb">RGB (255,0,0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="generateCommands()">⚡ Сгенерировать команды</button>
+                    <button class="btn-secondary" onclick="copyToClipboard()">📋 Копировать</button>
+                </div>
+
+                <div class="output-section">
+                    <h2 style="margin-bottom: 12px; color: #333; font-size: 1.2em;">📝 Команды</h2>
+                    <div id="output"></div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalPixels">0</div>
+                            <div class="stat-label">Всего пикселей</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="uniqueColors">0</div>
+                            <div class="stat-label">Уникальных цветов</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="commandCount">0</div>
+                            <div class="stat-label">Команд</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let canvas, ctx;
+        let currentTool = 'brush';
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let img = null;
+
+        window.onload = function() {
+            canvas = document.getElementById('editorCanvas');
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+            
+            const width = parseInt(document.getElementById('canvasWidth').value);
+            const height = parseInt(document.getElementById('canvasHeight').value);
+            canvas.width = width;
+            canvas.height = height;
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events для мобильных
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+            document.getElementById('brushSize').addEventListener('input', function() {
+                document.getElementById('brushSizeValue').textContent = this.value;
+            });
+
+            document.getElementById('imageInput').addEventListener('change', loadImage);
+        };
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            lastX = touch.clientX - rect.left;
+            lastY = touch.clientY - rect.top;
+            isDrawing = true;
+
+            if (currentTool === 'fill') {
+                floodFill(Math.floor(lastX), Math.floor(lastY));
+            }
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!isDrawing) return;
+
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+
+            drawLine(lastX, lastY, x, y);
+            lastX = x;
+            lastY = y;
+        }
+
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            isDrawing = false;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + tool).classList.add('active');
+        }
+
+        function loadImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                img = new Image();
+                img.onload = function() {
+                    const width = parseInt(document.getElementById('canvasWidth').value);
+                    const height = parseInt(document.getElementById('canvasHeight').value);
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+
+            if (currentTool === 'fill') {
+                floodFill(Math.floor(lastX), Math.floor(lastY));
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            drawLine(lastX, lastY, x, y);
+            lastX = x;
+            lastY = y;
+        }
+
+        function drawLine(x1, y1, x2, y2) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+
+            if (currentTool === 'brush') {
+                ctx.strokeStyle = document.getElementById('colorPicker').value;
+                ctx.lineWidth = parseInt(document.getElementById('brushSize').value);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            } else if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = parseInt(document.getElementById('brushSize').value);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function floodFill(startX, startY) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const width = canvas.width;
+            const height = canvas.height;
+
+            const startPos = (startY * width + startX) * 4;
+            const startR = data[startPos];
+            const startG = data[startPos + 1];
+            const startB = data[startPos + 2];
+            const startA = data[startPos + 3];
+
+            const fillColor = hexToRgb(document.getElementById('colorPicker').value);
+
+            if (startR === fillColor.r && startG === fillColor.g && startB === fillColor.b && startA === 255) {
+                return;
+            }
+
+            const stack = [[startX, startY]];
+            const visited = new Set();
+
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                const key = `${x},${y}`;
+
+                if (x < 0 || x >= width || y < 0 || y >= height || visited.has(key)) {
+                    continue;
+                }
+
+                const pos = (y * width + x) * 4;
+                if (data[pos] !== startR || data[pos + 1] !== startG || 
+                    data[pos + 2] !== startB || data[pos + 3] !== startA) {
+                    continue;
+                }
+
+                visited.add(key);
+                data[pos] = fillColor.r;
+                data[pos + 1] = fillColor.g;
+                data[pos + 2] = fillColor.b;
+                data[pos + 3] = 255;
+
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = 'pixel-art.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function generateCommands() {
+            const offsetX = parseInt(document.getElementById('offsetX').value);
+            const offsetY = parseInt(document.getElementById('offsetY').value);
+            const colorFormat = document.getElementById('colorFormat').value;
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            let commands = [];
+            const uniqueColors = new Set();
+
+            for (let y = 0; y < canvas.height; y++) {
+                for (let x = 0; x < canvas.width; x++) {
+                    const i = (y * canvas.width + x) * 4;
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    const a = data[i + 3];
+
+                    if (a === 0) continue;
+
+                    let colorStr;
+                    if (colorFormat === 'hex') {
+                        colorStr = rgbToHex(r, g, b);
+                    } else {
+                        colorStr = `${r},${g},${b}`;
+                    }
+
+                    uniqueColors.add(colorStr);
+
+                    const finalX = x + offsetX;
+                    const finalY = y + offsetY;
+
+                    commands.push(`/p ${finalX} ${finalY} ${colorStr}`);
+                }
+            }
+
+            document.getElementById('output').textContent = commands.join('\n');
+            document.getElementById('totalPixels').textContent = canvas.width * canvas.height;
+            document.getElementById('uniqueColors').textContent = uniqueColors.size;
+            document.getElementById('commandCount').textContent = commands.length;
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => {
+                const hex = x.toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            }).join('');
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('output');
+            if (!output.textContent) return;
+
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                alert('✅ Скопировано!');
+            }).catch(() => {
+                alert('❌ Не удалось скопировать');
+            });
+        }
+    </script>
+</body>
+</html>
